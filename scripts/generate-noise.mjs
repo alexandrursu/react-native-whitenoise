@@ -1,9 +1,10 @@
-// Generates seamless white, pink and brown noise loops (needs ffmpeg for FLAC).
+// Generates seamless white, pink and brown noise loops (needs ffmpeg).
 // Usage: node scripts/generate-noise.mjs
 //
 // Each loop is built in the frequency domain and inverse-FFT'd, so it is
 // periodic: the last sample flows into the first with no crossfade needed.
-// FLAC is used because MP3/AAC encoder padding can add a gap at the loop point.
+// WAV is used because MP3/AAC padding can add a gap at the loop point, and iOS
+// cannot open FLAC from the Expo development server.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -90,10 +91,10 @@ for (const color of COLORS) {
       pcm.writeInt16LE(Math.round(data[i] * 32767), i * 4 + c * 2);
     });
   }
-  const file = `${OUT}${color.name}-noise.flac`;
+  const file = `${OUT}${color.name}-noise.wav`;
   const result = spawnSync(
     "ffmpeg",
-    ["-v", "error", "-y", "-f", "s16le", "-ar", RATE, "-ac", 2, "-i", "-", "-c:a", "flac", file].map(String),
+    ["-v", "error", "-y", "-f", "s16le", "-ar", RATE, "-ac", 2, "-i", "-", "-c:a", "pcm_s16le", file].map(String),
     { input: pcm, stdio: ["pipe", "inherit", "inherit"] }
   );
   if (result.status !== 0) throw result.error ?? new Error("ffmpeg failed");
