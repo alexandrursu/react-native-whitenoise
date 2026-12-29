@@ -1,22 +1,29 @@
+import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { shared } from './styles';
+import { colors, shared } from './styles';
 
 const VISIBLE_MS = 3000;
-const FADE_MS = 200;
+const SLIDE_MS = 250;
+const HIDDEN_Y = -160;
+
+const hasGlass = isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
 
 type Props = { message: string; onDone: () => void };
 
-/** A short message that goes away by itself. Give it a new `key` for every message. */
+/** A short message at the top that goes away by itself. Give it a new `key` for every message. */
 export function Toast({ message, onDone }: Props) {
-  const [opacity] = useState(() => new Animated.Value(0));
+  const insets = useSafeAreaInsets();
+  // Slides instead of fading, because glass does not show while it is partly transparent.
+  const [translateY] = useState(() => new Animated.Value(HIDDEN_Y));
 
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(message);
-    const fade = (toValue: number) =>
-      Animated.timing(opacity, { toValue, duration: FADE_MS, useNativeDriver: true });
-    const animation = Animated.sequence([fade(1), Animated.delay(VISIBLE_MS), fade(0)]);
+    const slide = (toValue: number) =>
+      Animated.timing(translateY, { toValue, duration: SLIDE_MS, useNativeDriver: true });
+    const animation = Animated.sequence([slide(0), Animated.delay(VISIBLE_MS), slide(HIDDEN_Y)]);
     animation.start(({ finished }) => {
       if (finished) onDone();
     });
@@ -24,21 +31,27 @@ export function Toast({ message, onDone }: Props) {
     // Runs once: every message is a new toast.
   }, []);
 
+  const text = <Text style={styles.text}>{message}</Text>;
+
   return (
-    <Animated.View style={[shared.page, styles.toast, { opacity }]} pointerEvents="none">
-      <Text style={[shared.text, styles.text]}>{message}</Text>
+    <Animated.View
+      style={[shared.page, styles.position, { top: insets.top + 2, transform: [{ translateY }] }]}
+      pointerEvents="none">
+      {hasGlass ? (
+        <GlassView glassEffectStyle="clear" tintColor={colors.card} style={styles.box}>
+          {text}
+        </GlassView>
+      ) : (
+        <View style={[styles.box, styles.plain]}>{text}</View>
+      )}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  toast: {
-    position: 'absolute',
-    bottom: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    borderRadius: 5,
-    backgroundColor: 'rgba(22, 13, 51, 0.94)',
-  },
-  text: { textAlign: 'center' },
+  position: { position: 'absolute' },
+  box: { borderRadius: 18, paddingVertical: 8, paddingHorizontal: 18 },
+  plain: { backgroundColor: colors.card },
+  // Dark, because white is too faint on light glass over the teal header.
+  text: { color: '#160D33', fontSize: 15, fontWeight: '600', textAlign: 'center' },
 });

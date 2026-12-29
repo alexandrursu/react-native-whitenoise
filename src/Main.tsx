@@ -101,7 +101,7 @@ export function Main({ settings, update, own }: Props) {
     <View style={styles.fill}>
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <Text style={[shared.text, styles.headerTitle]} accessibilityRole="header">
-          {TITLES[screen]}
+          {toast ? '' : TITLES[screen]}
         </Text>
       </View>
 
@@ -162,9 +162,6 @@ export function Main({ settings, update, own }: Props) {
             onToggleCry={toggleCry}
           />
         ) : null}
-        {toast ? (
-          <Toast key={toast.id} message={toast.message} onDone={() => setToast(null)} />
-        ) : null}
       </View>
 
       {/* Hidden while adding a sound, so a stray tap cannot lose a recording. */}
@@ -181,6 +178,10 @@ export function Main({ settings, update, own }: Props) {
           ))}
         </View>
       )}
+
+      {toast ? (
+        <Toast key={toast.id} message={toast.message} onDone={() => setToast(null)} />
+      ) : null}
     </View>
   );
 }
