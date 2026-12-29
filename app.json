@@ -1,4 +1,25 @@
 {
-  "name": "whitenoise",
-  "displayName": "whitenoise"
+  "expo": {
+    "name": "White Noise",
+    "slug": "whitenoise",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.alexandrursu.whitenoise.dev",
+      "appleTeamId": "8D2Y7265VP"
+    },
+    "android": {
+      "package": "com.alexandrursu.whitenoise",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    }
+  }
 }
