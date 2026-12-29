@@ -1,21 +1,26 @@
 import { StyleSheet } from 'react-native';
 
-export const colors = { accent: '#5FF2D6' };
+// Colors from the original 2018 design.
+export const colors = {
+  accent: '#00ffbf',
+  header: 'rgb(3, 218, 198)',
+  gradient: ['rgba(3, 218, 198, 0.8)', 'rgba(98, 0, 238, 0.5)'] as const,
+  card: 'rgba(255,255,255,0.3)',
+  line: 'rgba(255,255,255,0.3)',
+  button: '#a1dfdc',
+};
 
 export const shared = StyleSheet.create({
-  title: { color: '#fff', fontSize: 30, fontWeight: '700' },
-  subtitle: { color: 'rgba(255,255,255,0.75)', fontSize: 15 },
-  error: { color: '#FFD0C8', fontSize: 15 },
-  pressed: { opacity: 0.6 },
-  row: {
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    gap: 2,
+  text: {
+    color: '#fff',
+    fontSize: 15,
+    textShadowColor: 'rgba(0,0,0,0.25)',
+    textShadowOffset: { width: 0, height: 0.5 },
+    textShadowRadius: 3,
   },
-  rowSelected: { borderColor: colors.accent, backgroundColor: 'rgba(95,242,214,0.16)' },
-  rowTitle: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  title: { fontSize: 18, fontWeight: '500' },
+  strong: { fontWeight: '600' },
+  card: { backgroundColor: colors.card, borderRadius: 5 },
+  page: { width: '84%', maxWidth: 480, alignSelf: 'center' },
+  pressed: { opacity: 0.6 },
 });

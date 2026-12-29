@@ -29,7 +29,9 @@
           "microphonePermission": "White Noise listens for your baby crying so it can play a sound. Audio is checked on your iPhone and is never saved or sent.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-font",
+      "expo-asset"
     ]
   }
 }

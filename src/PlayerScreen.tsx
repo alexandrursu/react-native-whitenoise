@@ -1,107 +1,163 @@
+import EvilIcons from '@expo/vector-icons/EvilIcons';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { BuggyIcon } from './BuggyIcon';
+import { PlayButton } from './PlayButton';
 import { SOUNDS } from './sounds';
 import { colors, shared } from './styles';
+import { formatTime } from './timer';
+import type { Settings, UpdateSettings } from './useSettings';
 import type { SoundPlayer } from './useSoundPlayer';
 
-type Props = { player: SoundPlayer; listening: boolean; onOpenCryTest: () => void };
+type Props = {
+  player: SoundPlayer;
+  settings: Settings;
+  update: UpdateSettings;
+  listening: boolean;
+  onToggleCry: () => void;
+};
 
-export function PlayerScreen({ player, listening, onOpenCryTest }: Props) {
-  const { current, playing, error, toggle, select } = player;
+export function PlayerScreen({ player, settings, update, listening, onToggleCry }: Props) {
+  const { current, playing, started, error, remainingMs, progress, toggle, select } = player;
+  const endless = !settings.autoStop;
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <Text style={shared.title} accessibilityRole="header">
+    <View style={[shared.card, shared.page, styles.card]}>
+      <View style={styles.center}>
+        <Text style={[shared.text, shared.title]} accessibilityRole="header">
           {current.name}
         </Text>
-        <Text style={shared.subtitle}>{playing ? 'Playing' : 'Paused'}</Text>
+        <Text style={shared.text}>{playing ? 'playing' : started ? 'paused' : 'stopped'}</Text>
+        {error ? (
+          <Text style={shared.text} accessibilityRole="alert">
+            This sound could not be played.
+          </Text>
+        ) : null}
       </View>
 
-      <Pressable
-        onPress={toggle}
-        testID="play-toggle"
-        accessibilityRole="button"
-        accessibilityLabel={playing ? 'Pause' : 'Play'}
-        style={({ pressed }) => [styles.playButton, pressed && shared.pressed]}>
-        {playing ? (
-          <View style={styles.pauseIcon}>
-            <View style={styles.pauseBar} />
-            <View style={styles.pauseBar} />
-          </View>
-        ) : (
-          <View style={styles.playIcon} />
-        )}
-      </Pressable>
+      <View style={styles.controls}>
+        <Pressable
+          onPress={() => update({ autoStop: endless })}
+          testID="endless-toggle"
+          accessibilityRole="switch"
+          accessibilityLabel="Continuous play"
+          accessibilityState={{ checked: endless }}
+          style={({ pressed }) => [styles.side, pressed && shared.pressed]}>
+          <Ionicons name="infinite" size={32} color={endless ? colors.accent : '#fff'} />
+        </Pressable>
+        <PlayButton playing={playing} progress={progress} onPress={toggle} />
+        <Pressable
+          onPress={onToggleCry}
+          testID="cry-toggle"
+          accessibilityRole="switch"
+          accessibilityLabel="Baby cry detection"
+          accessibilityState={{ checked: listening }}
+          style={({ pressed }) => [styles.side, pressed && shared.pressed]}>
+          <BuggyIcon size={28} color={listening ? colors.accent : '#fff'} />
+        </Pressable>
+      </View>
 
-      {error ? (
-        <Text style={shared.error} accessibilityRole="alert">
-          This sound could not be played.
-        </Text>
-      ) : null}
+      <Text style={[shared.text, styles.countdown]} testID="countdown">
+        {remainingMs === null ? '--:--' : formatTime(remainingMs)}
+      </Text>
 
-      <View style={styles.list}>
+      <View style={styles.separator}>
+        <View style={styles.separatorBar} />
+      </View>
+      <ScrollView style={styles.list}>
         {SOUNDS.map((sound) => {
-          const selected = sound.id === current.id;
+          const active = playing && sound.id === current.id;
+          const favorite = sound.id === settings.favoriteId;
           return (
-            <Pressable
-              key={sound.id}
-              testID={`sound-${sound.id}`}
-              onPress={() => select(sound)}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              style={({ pressed }) => [
-                shared.row,
-                selected && shared.rowSelected,
-                pressed && shared.pressed,
-              ]}>
-              <Text style={shared.rowTitle}>{sound.name}</Text>
-              <Text style={shared.subtitle}>{sound.description}</Text>
-            </Pressable>
+            <View key={sound.id} style={styles.row}>
+              <Pressable
+                onPress={() => select(sound)}
+                testID={`sound-${sound.id}`}
+                accessibilityRole="button"
+                accessibilityLabel={`${active ? 'Pause' : 'Play'} ${sound.name}`}
+                style={({ pressed }) => [styles.rowMain, pressed && shared.pressed]}>
+                <View style={[styles.rowIcon, active && styles.rowIconActive]}>
+                  <MaterialIcons
+                    name={active ? 'pause' : 'play-arrow'}
+                    size={16}
+                    color={active ? colors.accent : '#fff'}
+                  />
+                </View>
+                <Text style={shared.text}>{sound.name}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => update({ favoriteId: sound.id })}
+                testID={`favorite-${sound.id}`}
+                accessibilityRole="button"
+                accessibilityLabel={`Favorite ${sound.name}`}
+                accessibilityState={{ selected: favorite }}
+                style={({ pressed }) => [styles.heart, pressed && shared.pressed]}>
+                {favorite ? (
+                  <MaterialIcons name="favorite" size={20} color={colors.accent} />
+                ) : (
+                  <EvilIcons name="heart" size={26} color="#fff" />
+                )}
+              </Pressable>
+            </View>
           );
         })}
-      </View>
-
-      <Pressable onPress={onOpenCryTest} testID="open-cry-test" accessibilityRole="button" hitSlop={12}>
-        <Text style={styles.link}>
-          {listening ? 'Listening for crying' : 'Cry detection test'}
-        </Text>
-      </Pressable>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
+  card: { flex: 1, padding: 20 },
+  center: { alignItems: 'center', gap: 2 },
+  controls: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 28,
-    paddingHorizontal: 24,
-    paddingVertical: 28,
+    marginTop: 48,
+    marginBottom: 44,
   },
-  header: { alignItems: 'center', gap: 4 },
-  playButton: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
+  side: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  countdown: {
+    fontSize: 20,
+    fontWeight: '300',
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
+  separator: {
+    height: 12,
+    marginTop: 20,
+    backgroundColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderWidth: 2,
-    borderColor: colors.accent,
   },
-  playIcon: {
-    marginLeft: 12,
-    borderTopWidth: 32,
-    borderBottomWidth: 32,
-    borderLeftWidth: 52,
-    borderTopColor: 'transparent',
-    borderBottomColor: 'transparent',
-    borderLeftColor: '#fff',
+  separatorBar: { width: '15%', height: 2, backgroundColor: 'rgba(255,255,255,0.8)' },
+  list: { flex: 1 },
+  row: {
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
   },
-  pauseIcon: { flexDirection: 'row', gap: 16 },
-  pauseBar: { width: 16, height: 60, borderRadius: 4, backgroundColor: '#fff' },
-  list: { alignSelf: 'stretch', gap: 10 },
-  link: { color: colors.accent, fontSize: 16 },
+  rowMain: {
+    flex: 1,
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 5,
+    gap: 15,
+  },
+  rowIcon: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowIconActive: { borderColor: colors.accent },
+  heart: { width: 44, height: 50, alignItems: 'center', justifyContent: 'center' },
 });

@@ -47,14 +47,18 @@ export function useCryDetection(onCry: () => void) {
     };
   }, []);
 
+  /** Resolves to whether listening started. */
   const start = async () => {
-    if (!CryDetector) return;
+    if (!CryDetector) {
+      setError('Cry detection is not available on this device yet.');
+      return false;
+    }
     setError(null);
     try {
       const permission = await requestRecordingPermissionsAsync();
       if (!permission.granted) {
         setError('Allow microphone access in Settings to use cry detection.');
-        return;
+        return false;
       }
       rule.current = initialCryRuleState;
       lastResultAt.current = null;
@@ -65,9 +69,11 @@ export function useCryDetection(onCry: () => void) {
       await configureAudio(true);
       await CryDetector.startAsync();
       setListening(true);
+      return true;
     } catch (cause) {
       await configureAudio(false).catch(() => {});
       setError(cause instanceof Error ? cause.message : String(cause));
+      return false;
     }
   };
 

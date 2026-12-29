@@ -1,7 +1,11 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { SOUNDS, type Sound } from './sounds';
+import { elapsedMs, fadeVolume, newTimer, pauseTimer, startTimer } from './timer';
+import type { Settings } from './useSettings';
+
+const TICK_MS = 500;
 
 /** Shares one audio session between playback and, when needed, the microphone. */
 export function configureAudio(allowsRecording: boolean) {
@@ -13,17 +17,57 @@ export function configureAudio(allowsRecording: boolean) {
   });
 }
 
-export function useSoundPlayer() {
-  const [current, setCurrent] = useState<Sound>(SOUNDS[0]);
+export function useSoundPlayer(settings: Settings) {
+  const [firstSound] = useState<Sound>(
+    () => SOUNDS.find((sound) => sound.id === settings.favoriteId) ?? SOUNDS[0],
+  );
+  const [current, setCurrent] = useState<Sound>(firstSound);
   // The player is created once with the first sound; later sounds use replace().
   // Keeping the session active lets a paused sound be resumed from the lock screen.
-  const player = useAudioPlayer(SOUNDS[0].source, { keepAudioSessionActive: true });
-  const status = useAudioPlayerStatus(player);
+  const player = useAudioPlayer(firstSound.source, { keepAudioSessionActive: true });
+  const { playing, error } = useAudioPlayerStatus(player);
+
+  const limitMs = settings.autoStop ? settings.autoStopMinutes * 60_000 : null;
+  const timer = useRef(newTimer);
+  const [playedMs, setPlayedMs] = useState(0);
+
+  const resetTimer = () => {
+    timer.current = newTimer;
+    setPlayedMs(0);
+    player.volume = 1;
+  };
 
   useEffect(() => {
     player.loop = true;
-    configureAudio(false).catch((error) => console.warn('Could not configure audio', error));
+    configureAudio(false).catch((cause) => console.warn('Could not configure audio', cause));
   }, [player]);
+
+  // A new time limit starts a fresh countdown.
+  useEffect(resetTimer, [player, limitMs]);
+
+  useEffect(() => {
+    if (!playing) return;
+    timer.current = startTimer(timer.current, Date.now());
+
+    const tick = () => {
+      // A reset leaves the timer stopped, so make sure it runs while sound plays.
+      timer.current = startTimer(timer.current, Date.now());
+      const played = elapsedMs(timer.current, Date.now());
+      if (limitMs !== null && played >= limitMs) {
+        player.pause();
+        resetTimer();
+        return;
+      }
+      if (limitMs !== null) player.volume = fadeVolume(limitMs - played);
+      setPlayedMs(played);
+    };
+    tick();
+    const interval = setInterval(tick, TICK_MS);
+    return () => {
+      clearInterval(interval);
+      timer.current = pauseTimer(timer.current, Date.now());
+    };
+  }, [player, playing, limitMs]);
 
   const start = (sound: Sound) => {
     // Android needs active lock screen controls to keep playing in the background.
@@ -38,7 +82,7 @@ export function useSoundPlayer() {
   const play = () => start(current);
 
   const toggle = () => {
-    if (status.playing) {
+    if (playing) {
       player.pause();
     } else {
       play();
@@ -50,12 +94,24 @@ export function useSoundPlayer() {
       toggle();
       return;
     }
+    resetTimer();
     setCurrent(sound);
     player.replace(sound.source);
     start(sound);
   };
 
-  return { current, playing: status.playing, error: status.error, play, toggle, select };
+  return {
+    current,
+    playing,
+    error,
+    /** Time until the sound stops, or null when it plays until stopped by hand. */
+    remainingMs: limitMs === null ? null : Math.max(0, limitMs - playedMs),
+    progress: limitMs === null ? 0 : Math.min(1, playedMs / limitMs),
+    started: playing || playedMs > 0,
+    play,
+    toggle,
+    select,
+  };
 }
 
 export type SoundPlayer = ReturnType<typeof useSoundPlayer>;

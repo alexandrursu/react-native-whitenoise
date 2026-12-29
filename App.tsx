@@ -1,40 +1,26 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { ImageBackground, StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { CryTestScreen } from './src/CryTestScreen';
-import { PlayerScreen } from './src/PlayerScreen';
-import { useCryDetection } from './src/useCryDetection';
-import { useSoundPlayer } from './src/useSoundPlayer';
+import { Main } from './src/Main';
+import { colors } from './src/styles';
+import { useSettings } from './src/useSettings';
 
 export default function App() {
-  const [screen, setScreen] = useState<'player' | 'cryTest'>('player');
-  const player = useSoundPlayer();
-  const detection = useCryDetection(() => {
-    if (!player.playing) player.play();
-  });
+  const { settings, update } = useSettings();
 
   return (
     <SafeAreaProvider>
-      <LinearGradient colors={['#0B6E6A', '#2B1B5E', '#160D33']} style={styles.fill}>
-        <SafeAreaView style={styles.fill}>
-          {screen === 'player' ? (
-            <PlayerScreen
-              player={player}
-              listening={detection.listening}
-              onOpenCryTest={() => setScreen('cryTest')}
-            />
-          ) : (
-            <CryTestScreen
-              detection={detection}
-              soundName={player.current.name}
-              onBack={() => setScreen('player')}
-            />
-          )}
-        </SafeAreaView>
-      </LinearGradient>
+      <ImageBackground source={require('./assets/images/mountain.jpg')} style={styles.fill}>
+        <LinearGradient
+          colors={colors.gradient}
+          start={{ x: 0, y: 0.1 }}
+          end={{ x: 0.1, y: 1 }}
+          style={styles.fill}>
+          {settings ? <Main settings={settings} update={update} /> : null}
+        </LinearGradient>
+      </ImageBackground>
       <StatusBar style="light" />
     </SafeAreaProvider>
   );
