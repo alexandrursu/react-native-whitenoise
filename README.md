@@ -1,4 +1,4 @@
-# White Noise
+# Nap River
 
 A white noise app for iOS and Android, built with Expo and TypeScript.
 This is a rebuild of a 2018 React Native app, preserved at the `v0-2018` tag.

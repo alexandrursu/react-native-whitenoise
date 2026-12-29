@@ -73,7 +73,7 @@ export function useSoundPlayer(settings: Settings, sounds: readonly Sound[]) {
     // Android needs active lock screen controls to keep playing in the background.
     player.setActiveForLockScreen(
       true,
-      { title: sound.name, artist: 'White Noise' },
+      { title: sound.name, artist: 'Nap River' },
       { isLiveStream: true }, // hides the progress bar, which means nothing for a loop
     );
     player.play();

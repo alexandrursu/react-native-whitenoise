@@ -101,7 +101,7 @@ export function AddSoundScreen({ keepMicrophone, onSave, onClose }: Props) {
     once(async () => {
       const permission = await requestRecordingPermissionsAsync();
       if (!permission.granted) {
-        fail('Allow microphone access for White Noise in your phone’s Settings to record.');
+        fail('Allow microphone access for Nap River in your phone’s Settings to record.');
         return;
       }
       try {
