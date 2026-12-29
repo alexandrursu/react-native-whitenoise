@@ -1,4 +1,4 @@
-"""Builds docs/site from docs/privacy-policy.md. Run: python3 scripts/build-site.py"""
+"""Builds docs/site from the privacy policy and support texts in docs. Run: python3 scripts/build-site.py"""
 import html, pathlib, re, shutil
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -30,7 +30,7 @@ PAGE = '''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nap River Privacy Policy</title>
+<title>{title}</title>
 <link rel="icon" href="icon.svg">
 <style>
 body {{ margin: 0; color: #211a45; background: #f5f6fc; font: 17px/1.6 system-ui, sans-serif; }}
@@ -40,6 +40,9 @@ main {{ max-width: 660px; margin: -56px auto 48px; padding: 12px 32px 32px; back
 h1 {{ font-size: 28px; line-height: 1.25; }}
 h2 {{ font-size: 20px; margin-top: 32px; }}
 li {{ margin: 8px 0; }}
+footer {{ text-align: center; padding-bottom: 40px; }}
+footer a {{ margin: 0 12px; }}
+a {{ color: #5a35d0; }}
 @media (max-width: 720px) {{ main {{ margin-left: 14px; margin-right: 14px; padding: 8px 20px 24px; }} }}
 </style>
 </head>
@@ -48,13 +51,17 @@ li {{ margin: 8px 0; }}
 <main>
 {body}
 </main>
+<footer><a href="./">Privacy policy</a> <a href="support.html">Support</a></footer>
 </body>
 </html>
 '''
 
 SITE.mkdir(parents=True, exist_ok=True)
-policy = (ROOT / 'docs/privacy-policy.md').read_text()
-(SITE / 'index.html').write_text(PAGE.format(body=convert(policy)))
+blanks = set()
+for source, page in {'privacy-policy.md': 'index.html', 'support.md': 'support.html'}.items():
+    text = (ROOT / 'docs' / source).read_text()
+    title = text.splitlines()[0][2:]
+    (SITE / page).write_text(PAGE.format(title=title, body=convert(text)))
+    blanks.update(re.findall(r'\[[A-Z ]+\]', text))
 shutil.copy(ROOT / 'assets/icon-source/icon.svg', SITE / 'icon.svg')
-blanks = sorted(set(re.findall(r'\[[A-Z ]+\]', policy)))
-print('Built docs/site.' + (f' Still to fill in: {", ".join(blanks)}' if blanks else ''))
+print('Built docs/site.' + (f' Still to fill in: {", ".join(sorted(blanks))}' if blanks else ''))
