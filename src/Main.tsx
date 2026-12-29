@@ -4,24 +4,42 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AddSoundScreen } from './AddSoundScreen';
 import { CryTestScreen } from './CryTestScreen';
+import { EditSoundScreen } from './EditSoundScreen';
 import { GuideScreen } from './GuideScreen';
 import { PlayerScreen } from './PlayerScreen';
 import { SettingsScreen } from './SettingsScreen';
+import { SOUNDS } from './sounds';
 import { colors, shared } from './styles';
 import { useCryDetection } from './useCryDetection';
+import type { OwnSounds } from './useOwnSounds';
 import type { Settings, UpdateSettings } from './useSettings';
 import { useSoundPlayer } from './useSoundPlayer';
 
-const TITLES = { home: '', settings: 'Settings', guide: 'Icons Guide', cryTest: 'Cry Detection Test' };
+const TITLES = {
+  home: '',
+  add: 'Add a Sound',
+  edit: 'Edit Sound',
+  settings: 'Settings',
+  guide: 'Icons Guide',
+  cryTest: 'Cry Detection Test',
+};
 type Screen = keyof typeof TITLES;
 
-export function Main({ settings, update }: { settings: Settings; update: UpdateSettings }) {
+type Props = { settings: Settings; update: UpdateSettings; own: OwnSounds };
+
+export function Main({ settings, update, own }: Props) {
   const [screen, setScreen] = useState<Screen>('home');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const ownSounds = own.sounds ?? [];
+  const sounds = [...SOUNDS, ...ownSounds];
+  const editing = ownSounds.find((sound) => sound.id === editingId);
   const insets = useSafeAreaInsets();
-  const player = useSoundPlayer(settings);
+  const player = useSoundPlayer(settings, sounds);
   const detection = useCryDetection(() => {
-    if (!player.playing) player.play();
+    // Never play over a recording that is being made.
+    if (!player.playing && screen !== 'add') player.play();
   });
 
   const toggleCry = async () => {
@@ -72,10 +90,40 @@ export function Main({ settings, update }: { settings: Settings; update: UpdateS
         {screen === 'home' ? (
           <PlayerScreen
             player={player}
+            sounds={sounds}
+            ownSounds={ownSounds}
             settings={settings}
             update={update}
             listening={detection.listening}
             onToggleCry={toggleCry}
+            onAdd={() => {
+              player.pause();
+              setScreen('add');
+            }}
+            onEdit={(id) => {
+              setEditingId(id);
+              setScreen('edit');
+            }}
+          />
+        ) : screen === 'add' ? (
+          <AddSoundScreen
+            keepMicrophone={detection.listening}
+            onSave={own.add}
+            onClose={() => setScreen('home')}
+          />
+        ) : screen === 'edit' && editing ? (
+          <EditSoundScreen
+            name={editing.name}
+            onRename={(name) => {
+              own.rename(editing.id, name);
+              setScreen('home');
+            }}
+            onDelete={() => {
+              setScreen('home');
+              player.forget(editing);
+              if (settings.favoriteId === editing.id) update({ favoriteId: SOUNDS[0].id });
+              own.remove(editing.id);
+            }}
           />
         ) : screen === 'settings' ? (
           <SettingsScreen
@@ -86,26 +134,29 @@ export function Main({ settings, update }: { settings: Settings; update: UpdateS
           />
         ) : screen === 'guide' ? (
           <GuideScreen onOpenCryTest={() => setScreen('cryTest')} />
-        ) : (
+        ) : screen === 'cryTest' ? (
           <CryTestScreen
             detection={detection}
             soundName={player.current.name}
             onToggleCry={toggleCry}
           />
-        )}
+        ) : null}
       </View>
 
-      <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-        {tab('home', 'Sounds', (color) => (
-          <MaterialIcons name="home" size={26} color={color} />
-        ))}
-        {tab('settings', 'Settings', (color) => (
-          <MaterialIcons name="settings" size={26} color={color} />
-        ))}
-        {tab('guide', 'Icons guide', (color) => (
-          <FontAwesome name="info-circle" size={26} color={color} />
-        ))}
-      </View>
+      {/* Hidden while adding a sound, so a stray tap cannot lose a recording. */}
+      {screen === 'add' ? null : (
+        <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+          {tab('home', 'Sounds', (color) => (
+            <MaterialIcons name="home" size={26} color={color} />
+          ))}
+          {tab('settings', 'Settings', (color) => (
+            <MaterialIcons name="settings" size={26} color={color} />
+          ))}
+          {tab('guide', 'Icons guide', (color) => (
+            <FontAwesome name="info-circle" size={26} color={color} />
+          ))}
+        </View>
+      )}
     </View>
   );
 }

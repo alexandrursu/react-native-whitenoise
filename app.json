@@ -26,8 +26,8 @@
         "expo-audio",
         {
           "enableBackgroundPlayback": true,
-          "microphonePermission": "White Noise listens for your baby crying so it can play a sound. Audio is checked on your iPhone and is never saved or sent.",
-          "recordAudioAndroid": false
+          "microphonePermission": "White Noise uses the microphone to listen for your baby crying and to record your own sounds. Nothing is ever sent from your iPhone, and only the sounds you record are saved.",
+          "recordAudioAndroid": true
         }
       ],
       "expo-font",

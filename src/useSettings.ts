@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 
+import { SOUNDS } from './sounds';
+
 export type Settings = {
   cryDetection: boolean;
   autoStop: boolean;
@@ -18,7 +20,7 @@ const defaults: Settings = {
   autoStop: true,
   autoStopMinutes: 30,
   autoPlay: false,
-  favoriteId: 'white',
+  favoriteId: SOUNDS[0].id,
 };
 
 /** `settings` is null until the saved values have been read. */

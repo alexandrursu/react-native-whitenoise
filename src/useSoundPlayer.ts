@@ -17,11 +17,12 @@ export function configureAudio(allowsRecording: boolean) {
   });
 }
 
-export function useSoundPlayer(settings: Settings) {
+export function useSoundPlayer(settings: Settings, sounds: readonly Sound[]) {
   const [firstSound] = useState<Sound>(
-    () => SOUNDS.find((sound) => sound.id === settings.favoriteId) ?? SOUNDS[0],
+    () => sounds.find((sound) => sound.id === settings.favoriteId) ?? SOUNDS[0],
   );
-  const [current, setCurrent] = useState<Sound>(firstSound);
+  const [currentId, setCurrentId] = useState(firstSound.id);
+  const current = sounds.find((sound) => sound.id === currentId) ?? SOUNDS[0];
   // The player is created once with the first sound; later sounds use replace().
   // Keeping the session active lets a paused sound be resumed from the lock screen.
   const player = useAudioPlayer(firstSound.source, { keepAudioSessionActive: true });
@@ -81,12 +82,20 @@ export function useSoundPlayer(settings: Settings) {
 
   const play = () => start(current);
 
+  const pause = () => player.pause();
+
   const toggle = () => {
     if (playing) {
-      player.pause();
+      pause();
     } else {
       play();
     }
+  };
+
+  const load = (sound: Sound) => {
+    resetTimer();
+    setCurrentId(sound.id);
+    player.replace(sound.source);
   };
 
   const select = (sound: Sound) => {
@@ -94,10 +103,15 @@ export function useSoundPlayer(settings: Settings) {
       toggle();
       return;
     }
-    resetTimer();
-    setCurrent(sound);
-    player.replace(sound.source);
+    load(sound);
     start(sound);
+  };
+
+  /** Call before deleting a sound, so its file is no longer in use. */
+  const forget = (sound: Sound) => {
+    if (sound.id !== current.id) return;
+    pause();
+    load(SOUNDS[0]);
   };
 
   return {
@@ -109,8 +123,10 @@ export function useSoundPlayer(settings: Settings) {
     progress: limitMs === null ? 0 : Math.min(1, playedMs / limitMs),
     started: playing || playedMs > 0,
     play,
+    pause,
     toggle,
     select,
+    forget,
   };
 }
 

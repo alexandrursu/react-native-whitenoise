@@ -5,28 +5,43 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BuggyIcon } from './BuggyIcon';
 import { PlayButton } from './PlayButton';
-import { SOUNDS } from './sounds';
+import type { Sound } from './sounds';
 import { colors, shared } from './styles';
 import { formatTime } from './timer';
+import type { OwnSound } from './useOwnSounds';
 import type { Settings, UpdateSettings } from './useSettings';
 import type { SoundPlayer } from './useSoundPlayer';
 
 type Props = {
   player: SoundPlayer;
+  sounds: readonly Sound[];
+  ownSounds: readonly OwnSound[];
   settings: Settings;
   update: UpdateSettings;
   listening: boolean;
   onToggleCry: () => void;
+  onAdd: () => void;
+  onEdit: (id: string) => void;
 };
 
-export function PlayerScreen({ player, settings, update, listening, onToggleCry }: Props) {
+export function PlayerScreen({
+  player,
+  sounds,
+  ownSounds,
+  settings,
+  update,
+  listening,
+  onToggleCry,
+  onAdd,
+  onEdit,
+}: Props) {
   const { current, playing, started, error, remainingMs, progress, toggle, select } = player;
   const endless = !settings.autoStop;
 
   return (
     <View style={[shared.card, shared.page, styles.card]}>
       <View style={styles.center}>
-        <Text style={[shared.text, shared.title]} accessibilityRole="header">
+        <Text style={[shared.text, shared.title]} accessibilityRole="header" numberOfLines={1}>
           {current.name}
         </Text>
         <Text style={shared.text}>{playing ? 'playing' : started ? 'paused' : 'stopped'}</Text>
@@ -67,7 +82,7 @@ export function PlayerScreen({ player, settings, update, listening, onToggleCry 
         <View style={styles.separatorBar} />
       </View>
       <ScrollView style={styles.list}>
-        {SOUNDS.map((sound) => {
+        {sounds.map((sound) => {
           const active = playing && sound.id === current.id;
           const favorite = sound.id === settings.favoriteId;
           return (
@@ -85,8 +100,20 @@ export function PlayerScreen({ player, settings, update, listening, onToggleCry 
                     color={active ? colors.accent : '#fff'}
                   />
                 </View>
-                <Text style={shared.text}>{sound.name}</Text>
+                <Text style={[shared.text, styles.name]} numberOfLines={1}>
+                  {sound.name}
+                </Text>
               </Pressable>
+              {ownSounds.some((own) => own.id === sound.id) ? (
+                <Pressable
+                  onPress={() => onEdit(sound.id)}
+                  testID={`edit-${sound.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Edit ${sound.name}`}
+                  style={({ pressed }) => [styles.heart, pressed && shared.pressed]}>
+                  <MaterialIcons name="more-horiz" size={22} color="#fff" />
+                </Pressable>
+              ) : null}
               <Pressable
                 onPress={() => update({ favoriteId: sound.id })}
                 testID={`favorite-${sound.id}`}
@@ -103,6 +130,16 @@ export function PlayerScreen({ player, settings, update, listening, onToggleCry 
             </View>
           );
         })}
+        <Pressable
+          onPress={onAdd}
+          testID="add-sound"
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.rowMain, pressed && shared.pressed]}>
+          <View style={styles.rowIcon}>
+            <MaterialIcons name="add" size={16} color="#fff" />
+          </View>
+          <Text style={shared.text}>Add your own sound</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -141,8 +178,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },
+  name: { flexShrink: 1 },
   rowMain: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
     minHeight: 50,
     flexDirection: 'row',
     alignItems: 'center',
