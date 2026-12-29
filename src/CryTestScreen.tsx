@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { CRY_THRESHOLD } from './cryRule';
+import { CRY_THRESHOLD } from '../modules/cry-detector';
 import { colors, shared } from './styles';
 import type { CryDetection } from './useCryDetection';
 

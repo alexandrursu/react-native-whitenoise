@@ -1,7 +1,7 @@
 import { requestRecordingPermissionsAsync } from 'expo-audio';
 import { useEffect, useRef, useState } from 'react';
 
-import CryDetector, { type CryResult } from '../modules/cry-detector';
+import CryDetector, { CRY_THRESHOLD, type CryResult } from '../modules/cry-detector';
 import { applyCryRule, initialCryRuleState } from './cryRule';
 import { configureAudio } from './useSoundPlayer';
 
@@ -30,7 +30,11 @@ export function useCryDetection(onCry: () => void) {
       setResult(next);
       setWindows((count) => count + 1);
 
-      const { state, detected } = applyCryRule(rule.current, next.crying, now);
+      const { state, detected } = applyCryRule(
+        rule.current,
+        next.crying >= CRY_THRESHOLD,
+        now,
+      );
       rule.current = state;
       if (detected) {
         setCries((all) => [new Date(now), ...all]);
