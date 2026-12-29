@@ -1,4 +1,46 @@
 {
-  "name": "whitenoise",
-  "displayName": "whitenoise"
+  "expo": {
+    "name": "Nap River",
+    "slug": "whitenoise",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.alexandrursu.whitenoise.dev",
+      "appleTeamId": "8D2Y7265VP"
+    },
+    "android": {
+      "package": "com.alexandrursu.whitenoise",
+      "adaptiveIcon": {
+        "backgroundColor": "#3E90D4",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": true,
+          "microphonePermission": "Nap River uses the microphone to listen for your baby crying and to record your own sounds. Nothing is ever sent from your iPhone, and only the sounds you record are saved.",
+          "recordAudioAndroid": true
+        }
+      ],
+      "expo-font",
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#2A9FCE",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      "./plugins/withoutReleasePermissions"
+    ]
+  }
 }
