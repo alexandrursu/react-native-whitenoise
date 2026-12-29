@@ -1,6 +1,10 @@
 # Store listing
 
-Store limits are in brackets. The final privacy policy address and support address are still needed.
+Store limits are in brackets.
+
+**Privacy policy address:** https://alexandrursu.github.io/nap-river/
+
+A support address is still needed.
 
 ## App Store
 

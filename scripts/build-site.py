@@ -6,7 +6,8 @@ SITE = ROOT / 'docs/site'
 
 
 def inline(text):
-    return re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', html.escape(text, quote=False))
+    text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', html.escape(text, quote=False))
+    return re.sub(r'[\w.+-]+@[\w-]+\.\w+', r'<a href="mailto:\g<0>">\g<0></a>', text)
 
 
 def convert(markdown):

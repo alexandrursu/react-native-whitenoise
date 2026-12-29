@@ -1,10 +1,10 @@
 # Nap River Privacy Policy
 
-Effective date: [DATE]
+Effective date: December 28, 2026
 
 **In short: everything Nap River does happens on your phone. We do not collect, receive, store or share any of your data, and we cannot hear your microphone.**
 
-Nap River is made by [YOUR NAME] ("we").
+Nap River is made by Alexandr Ursu ("we").
 
 ## The microphone
 
@@ -40,4 +40,4 @@ If this policy changes, we will update this page and its date. If a future versi
 
 ## Contact
 
-Questions? Write to [CONTACT EMAIL]. If you write to us, we use your email address only to reply.
+Questions? Write to ursualexandr@yahoo.com. If you write to us, we use your email address only to reply.

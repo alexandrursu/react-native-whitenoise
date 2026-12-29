@@ -3,7 +3,7 @@ import EvilIcons from '@expo/vector-icons/EvilIcons';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CryIcon } from './CryIcon';
 import { colors, shared } from './styles';
@@ -46,6 +46,8 @@ const ITEMS: { key: string; icon: (color: string) => ReactNode; text: string }[]
   },
 ];
 
+const PRIVACY_POLICY = 'https://alexandrursu.github.io/nap-river/';
+
 const PRIVACY = [
   'We never hear, collect or store anything from your microphone.',
   'The microphone is used only while cry detection is on or while you record a sound. Cry detection does not save any audio.',
@@ -63,6 +65,18 @@ export function GuideScreen({ onOpenCryTest }: { onOpenCryTest: () => void }) {
             {text}
           </Text>
         ))}
+        <Pressable
+          onPress={() =>
+            Linking.openURL(PRIVACY_POLICY).catch((error) =>
+              console.warn('Could not open the privacy policy', error),
+            )
+          }
+          testID="privacy-policy"
+          accessibilityRole="link"
+          hitSlop={12}
+          style={({ pressed }) => pressed && shared.pressed}>
+          <Text style={[shared.text, styles.link]}>Privacy policy</Text>
+        </Pressable>
       </View>
       {ITEMS.map(({ key, icon, text }) => (
         <View key={key} style={[shared.card, styles.item]}>
