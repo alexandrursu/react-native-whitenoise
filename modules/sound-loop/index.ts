@@ -9,5 +9,5 @@ declare class SoundLoopModule extends NativeModule {
   makeLoopAsync(inputUri: string, outputUri: string): Promise<boolean>;
 }
 
-/** `null` on platforms without a loop maker (currently everything except iOS). */
+/** `null` on platforms without a loop maker (such as the web). */
 export default requireOptionalNativeModule<SoundLoopModule>('SoundLoop');
