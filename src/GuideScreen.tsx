@@ -46,9 +46,24 @@ const ITEMS: { key: string; icon: (color: string) => ReactNode; text: string }[]
   },
 ];
 
+const PRIVACY = [
+  'We never hear, collect or store anything from your microphone.',
+  'The microphone is used only while cry detection is on or while you record a sound. Cry detection does not save any audio.',
+  'Your recordings and settings are kept on your phone. No account, no ads, no tracking.',
+];
+
 export function GuideScreen({ onOpenCryTest }: { onOpenCryTest: () => void }) {
   return (
     <ScrollView contentContainerStyle={[shared.page, styles.list]}>
+      <View style={[shared.card, styles.item]} testID="privacy">
+        <MaterialIcons name="lock-outline" size={28} color="#fff" />
+        <Text style={[shared.text, shared.title]}>Everything stays on your phone</Text>
+        {PRIVACY.map((text) => (
+          <Text key={text} style={[shared.text, styles.privacy]}>
+            {text}
+          </Text>
+        ))}
+      </View>
       {ITEMS.map(({ key, icon, text }) => (
         <View key={key} style={[shared.card, styles.item]}>
           <View style={styles.icons}>
@@ -78,6 +93,7 @@ const styles = StyleSheet.create({
   list: { gap: 18, paddingVertical: 20 },
   item: { padding: 15, gap: 8, alignItems: 'center' },
   icons: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  privacy: { textAlign: 'center' },
   credit: { textAlign: 'center', fontSize: 13 },
   link: { textAlign: 'center', textDecorationLine: 'underline' },
 });
