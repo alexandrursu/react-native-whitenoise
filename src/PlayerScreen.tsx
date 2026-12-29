@@ -61,9 +61,9 @@ export function PlayerScreen({
           accessibilityRole="switch"
           accessibilityLabel="Continuous play"
           accessibilityState={{ checked: endless }}
-          style={({ pressed }) => [styles.side, endless && styles.sideOn, pressed && shared.pressed]}>
+          style={({ pressed }) => [styles.side, pressed && shared.pressed]}>
           <Ionicons name="infinite" size={32} color={endless ? colors.accent : '#fff'} />
-          <SideLabel text="Non-stop" />
+          <SideLabel text="Non-stop" on={endless} />
         </Pressable>
         <PlayButton playing={playing} progress={progress} onPress={toggle} />
         <Pressable
@@ -72,9 +72,9 @@ export function PlayerScreen({
           accessibilityRole="switch"
           accessibilityLabel="Baby cry detection"
           accessibilityState={{ checked: listening }}
-          style={({ pressed }) => [styles.side, listening && styles.sideOn, pressed && shared.pressed]}>
+          style={({ pressed }) => [styles.side, pressed && shared.pressed]}>
           <CryIcon size={28} color={listening ? colors.accent : '#fff'} />
-          <SideLabel text={listening ? 'Listening' : 'Cry detection'} />
+          <SideLabel text={listening ? 'Listening' : 'Cry detection'} on={listening} />
         </Pressable>
       </View>
 
@@ -149,9 +149,11 @@ export function PlayerScreen({
   );
 }
 
-function SideLabel({ text }: { text: string }) {
+function SideLabel({ text, on }: { text: string; on: boolean }) {
   return (
-    <Text style={[shared.text, styles.sideLabel]} maxFontSizeMultiplier={1.3}>
+    <Text
+      style={[shared.text, styles.sideLabel, on && styles.sideLabelOn]}
+      maxFontSizeMultiplier={1.3}>
       {text}
     </Text>
   );
@@ -167,18 +169,10 @@ const styles = StyleSheet.create({
     marginTop: 48,
     marginBottom: 44,
   },
-  side: {
-    width: 76,
-    minHeight: 76,
-    marginHorizontal: -8,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  // Dark behind the green, so it is easy to see which buttons are on.
-  sideOn: { backgroundColor: 'rgba(22, 13, 51, 0.6)' },
-  sideLabel: { fontSize: 12, fontWeight: '600', textAlign: 'center' },
+  side: { width: 64, height: 48, alignItems: 'center', justifyContent: 'center' },
+  // Outside the button's own height, so the icons stay level with the play button.
+  sideLabel: { position: 'absolute', top: 46, width: 72, fontSize: 12, textAlign: 'center' },
+  sideLabelOn: { color: colors.accent, fontWeight: '600' },
   countdown: {
     fontSize: 20,
     fontWeight: '300',
