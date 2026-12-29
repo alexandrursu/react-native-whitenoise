@@ -3,6 +3,16 @@ import { useEffect, useState } from 'react';
 
 import { SOUNDS, type Sound } from './sounds';
 
+/** Shares one audio session between playback and, when needed, the microphone. */
+export function configureAudio(allowsRecording: boolean) {
+  return setAudioModeAsync({
+    playsInSilentMode: true,
+    shouldPlayInBackground: true,
+    interruptionMode: 'doNotMix',
+    allowsRecording,
+  });
+}
+
 export function useSoundPlayer() {
   const [current, setCurrent] = useState<Sound>(SOUNDS[0]);
   // The player is created once with the first sound; later sounds use replace().
@@ -12,11 +22,7 @@ export function useSoundPlayer() {
 
   useEffect(() => {
     player.loop = true;
-    setAudioModeAsync({
-      playsInSilentMode: true,
-      shouldPlayInBackground: true,
-      interruptionMode: 'doNotMix',
-    }).catch((error) => console.warn('Could not configure audio', error));
+    configureAudio(false).catch((error) => console.warn('Could not configure audio', error));
   }, [player]);
 
   const start = (sound: Sound) => {
@@ -29,11 +35,13 @@ export function useSoundPlayer() {
     player.play();
   };
 
+  const play = () => start(current);
+
   const toggle = () => {
     if (status.playing) {
       player.pause();
     } else {
-      start(current);
+      play();
     }
   };
 
@@ -47,5 +55,7 @@ export function useSoundPlayer() {
     start(sound);
   };
 
-  return { current, playing: status.playing, error: status.error, toggle, select };
+  return { current, playing: status.playing, error: status.error, play, toggle, select };
 }
+
+export type SoundPlayer = ReturnType<typeof useSoundPlayer>;

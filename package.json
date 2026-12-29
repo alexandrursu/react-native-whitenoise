@@ -8,7 +8,8 @@
     "ios": "expo run:ios",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
-    "generate-noise": "node scripts/generate-noise.mjs"
+    "generate-noise": "node scripts/generate-noise.mjs",
+    "test": "node --experimental-strip-types --test src/*.test.ts"
   },
   "dependencies": {
     "expo": "~58.1.5",

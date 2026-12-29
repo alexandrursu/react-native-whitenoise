@@ -26,7 +26,7 @@
         "expo-audio",
         {
           "enableBackgroundPlayback": true,
-          "microphonePermission": false,
+          "microphonePermission": "White Noise listens for your baby crying so it can play a sound. Audio is checked on your iPhone and is never saved or sent.",
           "recordAudioAndroid": false
         }
       ]
