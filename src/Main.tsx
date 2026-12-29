@@ -12,6 +12,7 @@ import { PlayerScreen } from './PlayerScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { SOUNDS } from './sounds';
 import { colors, shared } from './styles';
+import { Toast } from './Toast';
 import { useCryDetection } from './useCryDetection';
 import type { OwnSounds } from './useOwnSounds';
 import type { Settings, UpdateSettings } from './useSettings';
@@ -42,13 +43,31 @@ export function Main({ settings, update, own }: Props) {
     if (!player.playing && screen !== 'add') player.play();
   });
 
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+  const showToast = (message: string) => setToast({ id: Date.now(), message });
+
   const toggleCry = async () => {
     if (detection.listening) {
       update({ cryDetection: false });
       await detection.stop();
-    } else {
-      update({ cryDetection: await detection.start() });
+      showToast('Cry detection is off.');
+      return;
     }
+    const started = await detection.start();
+    update({ cryDetection: started });
+    if (started) {
+      showToast(`Cry detection is on. ${player.current.name} will play if your baby cries.`);
+    }
+  };
+
+  const toggleAutoStop = () => {
+    const autoStop = !settings.autoStop;
+    update({ autoStop });
+    showToast(
+      autoStop
+        ? `The sound will stop after ${settings.autoStopMinutes} minutes.`
+        : 'The sound will play until you stop it.',
+    );
   };
 
   const opened = useRef(false);
@@ -96,6 +115,7 @@ export function Main({ settings, update, own }: Props) {
             update={update}
             listening={detection.listening}
             onToggleCry={toggleCry}
+            onToggleAutoStop={toggleAutoStop}
             onAdd={() => {
               player.pause();
               setScreen('add');
@@ -131,6 +151,7 @@ export function Main({ settings, update, own }: Props) {
             update={update}
             listening={detection.listening}
             onToggleCry={toggleCry}
+            onToggleAutoStop={toggleAutoStop}
           />
         ) : screen === 'guide' ? (
           <GuideScreen onOpenCryTest={() => setScreen('cryTest')} />
@@ -140,6 +161,9 @@ export function Main({ settings, update, own }: Props) {
             soundName={player.current.name}
             onToggleCry={toggleCry}
           />
+        ) : null}
+        {toast ? (
+          <Toast key={toast.id} message={toast.message} onDone={() => setToast(null)} />
         ) : null}
       </View>
 

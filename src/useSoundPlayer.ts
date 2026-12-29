@@ -5,8 +5,6 @@ import { SOUNDS, type Sound } from './sounds';
 import { elapsedMs, fadeVolume, newTimer, pauseTimer, startTimer } from './timer';
 import type { Settings } from './useSettings';
 
-const TICK_MS = 500;
-
 /** Shares one audio session between playback and, when needed, the microphone. */
 export function configureAudio(allowsRecording: boolean) {
   return setAudioModeAsync({
@@ -63,9 +61,10 @@ export function useSoundPlayer(settings: Settings, sounds: readonly Sound[]) {
       setPlayedMs(played);
     };
     tick();
-    const interval = setInterval(tick, TICK_MS);
+    // JavaScript timers pause on Android while the phone is locked, but the player keeps reporting.
+    const updates = player.addListener('playbackStatusUpdate', tick);
     return () => {
-      clearInterval(interval);
+      updates.remove();
       timer.current = pauseTimer(timer.current, Date.now());
     };
   }, [player, playing, limitMs]);

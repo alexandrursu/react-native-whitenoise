@@ -5,7 +5,7 @@ import Slider from '@react-native-community/slider';
 import { type ReactNode, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { BuggyIcon } from './BuggyIcon';
+import { CryIcon } from './CryIcon';
 import { colors, shared } from './styles';
 import { MAX_MINUTES, MIN_MINUTES, type Settings, type UpdateSettings } from './useSettings';
 
@@ -14,16 +14,17 @@ type Props = {
   update: UpdateSettings;
   listening: boolean;
   onToggleCry: () => void;
+  onToggleAutoStop: () => void;
 };
 
-export function SettingsScreen({ settings, update, listening, onToggleCry }: Props) {
+export function SettingsScreen({ settings, update, listening, onToggleCry, onToggleAutoStop }: Props) {
   const [minutes, setMinutes] = useState(settings.autoStopMinutes);
 
   return (
     <ScrollView contentContainerStyle={[shared.page, styles.grid]}>
       <Tile
         name="Baby Cry Detection"
-        icon={<BuggyIcon size={40} color="#fff" />}
+        icon={<CryIcon size={40} color="#fff" />}
         on={listening}
         onPress={onToggleCry}
         testID="setting-cry"
@@ -33,7 +34,7 @@ export function SettingsScreen({ settings, update, listening, onToggleCry }: Pro
         icon={<Entypo name="stopwatch" size={40} color="#fff" />}
         on={settings.autoStop}
         value={`${minutes} min`}
-        onPress={() => update({ autoStop: !settings.autoStop })}
+        onPress={onToggleAutoStop}
         testID="setting-auto-stop">
         {settings.autoStop ? (
           <Slider
@@ -62,7 +63,7 @@ export function SettingsScreen({ settings, update, listening, onToggleCry }: Pro
         name="Continuous Play"
         icon={<Ionicons name="infinite" size={44} color="#fff" />}
         on={!settings.autoStop}
-        onPress={() => update({ autoStop: !settings.autoStop })}
+        onPress={onToggleAutoStop}
         testID="setting-endless"
       />
     </ScrollView>

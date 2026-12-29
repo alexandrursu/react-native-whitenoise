@@ -4,22 +4,22 @@ import { View } from 'react-native';
 
 type Props = { size: number; color: string };
 
-/** The baby buggy with a small signal above it, used for cry detection. */
-export function BuggyIcon({ size, color }: Props) {
+/** A baby's face with a small signal above it, used for cry detection. */
+export function CryIcon({ size, color }: Props) {
   return (
     <View>
+      <MaterialCommunityIcons name="baby-face-outline" size={size} color={color} />
       <MaterialIcons
         name="wifi"
-        size={size * 0.4}
+        size={size * 0.45}
         color={color}
         style={{
           position: 'absolute',
-          top: -size * 0.08,
-          left: size * 0.1,
-          transform: [{ rotate: '-45deg' }],
+          top: -size * 0.24,
+          right: -size * 0.24,
+          transform: [{ rotate: '45deg' }],
         }}
       />
-      <MaterialCommunityIcons name="baby-buggy" size={size} color={color} />
     </View>
   );
 }

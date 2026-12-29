@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { BuggyIcon } from './BuggyIcon';
+import { CryIcon } from './CryIcon';
 import { PlayButton } from './PlayButton';
 import type { Sound } from './sounds';
 import { colors, shared } from './styles';
@@ -20,6 +20,7 @@ type Props = {
   update: UpdateSettings;
   listening: boolean;
   onToggleCry: () => void;
+  onToggleAutoStop: () => void;
   onAdd: () => void;
   onEdit: (id: string) => void;
 };
@@ -32,6 +33,7 @@ export function PlayerScreen({
   update,
   listening,
   onToggleCry,
+  onToggleAutoStop,
   onAdd,
   onEdit,
 }: Props) {
@@ -54,13 +56,14 @@ export function PlayerScreen({
 
       <View style={styles.controls}>
         <Pressable
-          onPress={() => update({ autoStop: endless })}
+          onPress={onToggleAutoStop}
           testID="endless-toggle"
           accessibilityRole="switch"
           accessibilityLabel="Continuous play"
           accessibilityState={{ checked: endless }}
           style={({ pressed }) => [styles.side, pressed && shared.pressed]}>
           <Ionicons name="infinite" size={32} color={endless ? colors.accent : '#fff'} />
+          <SideLabel text="Non-stop" on={endless} />
         </Pressable>
         <PlayButton playing={playing} progress={progress} onPress={toggle} />
         <Pressable
@@ -70,7 +73,8 @@ export function PlayerScreen({
           accessibilityLabel="Baby cry detection"
           accessibilityState={{ checked: listening }}
           style={({ pressed }) => [styles.side, pressed && shared.pressed]}>
-          <BuggyIcon size={28} color={listening ? colors.accent : '#fff'} />
+          <CryIcon size={28} color={listening ? colors.accent : '#fff'} />
+          <SideLabel text={listening ? 'Listening' : 'Cry detection'} on={listening} />
         </Pressable>
       </View>
 
@@ -145,6 +149,16 @@ export function PlayerScreen({
   );
 }
 
+function SideLabel({ text, on }: { text: string; on: boolean }) {
+  return (
+    <Text
+      style={[shared.text, styles.sideLabel, on && styles.sideLabelOn]}
+      maxFontSizeMultiplier={1.3}>
+      {text}
+    </Text>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { flex: 1, padding: 20 },
   center: { alignItems: 'center', gap: 2 },
@@ -155,7 +169,10 @@ const styles = StyleSheet.create({
     marginTop: 48,
     marginBottom: 44,
   },
-  side: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  side: { width: 64, height: 48, alignItems: 'center', justifyContent: 'center' },
+  // Outside the button's own height, so the icons stay level with the play button.
+  sideLabel: { position: 'absolute', top: 46, width: 72, fontSize: 12, textAlign: 'center' },
+  sideLabelOn: { color: colors.accent, fontWeight: '600' },
   countdown: {
     fontSize: 20,
     fontWeight: '300',

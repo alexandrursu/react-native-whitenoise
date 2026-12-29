@@ -5,13 +5,13 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { BuggyIcon } from './BuggyIcon';
+import { CryIcon } from './CryIcon';
 import { colors, shared } from './styles';
 
 const ITEMS: { key: string; icon: (color: string) => ReactNode; text: string }[] = [
   {
     key: 'cry',
-    icon: (color) => <BuggyIcon size={28} color={color} />,
+    icon: (color) => <CryIcon size={28} color={color} />,
     text: 'Listens for a baby crying and starts the selected sound. Audio is checked on your phone and never saved or sent. This is not a baby monitor.',
   },
   {
@@ -61,9 +61,15 @@ export function GuideScreen({ onOpenCryTest }: { onOpenCryTest: () => void }) {
       <Text style={[shared.text, styles.credit]}>
         Mountain photo by eberhard grossgasteiger on Pexels
       </Text>
-      <Pressable onPress={onOpenCryTest} testID="open-cry-test" accessibilityRole="button" hitSlop={12}>
-        <Text style={[shared.text, styles.link]}>Cry detection test</Text>
-      </Pressable>
+      {__DEV__ ? (
+        <Pressable
+          onPress={onOpenCryTest}
+          testID="open-cry-test"
+          accessibilityRole="button"
+          hitSlop={12}>
+          <Text style={[shared.text, styles.link]}>Cry detection test (development only)</Text>
+        </Pressable>
+      ) : null}
     </ScrollView>
   );
 }
